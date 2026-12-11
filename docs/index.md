@@ -32,6 +32,7 @@ It covers nameserver management, WHOIS privacy, contact records, child nameserve
 | NetearthOne API Endpoint | Notes |
 |---|---|
 | `/api/domains/restore.json` | Restore a deleted domain — one-shot action, not well-suited to Terraform state |
+| Auto-renew toggle | No standalone API endpoint exists — only settable via UI or as part of Register/Renew/Transfer operations |
 | `/api/domains/modify-auth-code.json` | Modify EPP/transfer auth code |
 | `/api/domains/orderid.json` | Get order ID by domain name (covered by `netearthone_domain` data source instead) |
 | `/api/domains/tel/modify-whois-pref.json` | `.TEL` domain WHOIS preference — TLD-specific |
@@ -44,13 +45,49 @@ It covers nameserver management, WHOIS privacy, contact records, child nameserve
 
 ---
 
+## Getting Your API Credentials
+
+### Auth User ID
+
+1. Log in to your [NetearthOne Reseller Control Panel](https://manage.netearthone.com)
+2. Click the **user profile icon** in the top-right corner
+3. Select **Manage Profile**
+4. Your **Reseller ID** is shown as the first field — this is your `auth_userid`
+
+### API Key
+
+1. In the control panel, go to **Settings → API**
+2. Click **View API key**
+3. Your key is displayed in a secure pop-up
+
+> To generate a new key, click **Regenerate** — note this immediately invalidates your existing key and will break any active API integrations.
+
+### IP Whitelisting
+
+The NetearthOne API requires your server's IP address to be whitelisted before API calls are accepted:
+
+1. Go to **Settings → API** in the control panel
+2. Enter your IP address under **Whitelist your IP Addresses**
+3. Click **Save whitelisted IP addresses**
+
+Up to 3 IPs can be whitelisted. Whitelisting takes **30–60 minutes** to take effect. Contact NetearthOne support to add more than 3 IPs.
+
+---
+
 ## Authentication
 
-All API calls require an `auth-userid` and `api-key`. These can be set in the provider block or via environment variables.
+All API calls require an `auth-userid` and `api-key`. These can be set via environment variables (recommended) or directly in the provider block.
+
+### Environment variables (recommended)
+
+```bash
+export NETEARTHONE_AUTH_USERID=12345
+export NETEARTHONE_API_KEY="your-api-key-here"
+```
 
 | Environment Variable | Description |
 |---|---|
-| `NETEARTHONE_AUTH_USERID` | Your NetearthOne auth user ID |
+| `NETEARTHONE_AUTH_USERID` | Your NetearthOne Reseller ID |
 | `NETEARTHONE_API_KEY` | Your NetearthOne API key |
 | `NETEARTHONE_BASE_URL` | Override the API base URL (default: `https://api.netearthone.com`) |
 
@@ -74,6 +111,10 @@ provider "netearthone" {
   # base_url = "https://test.httpapi.com"
 }
 ```
+
+## Guides
+
+- [Authentication — finding credentials and IP whitelisting](guides/authentication.md)
 
 ## Resources
 

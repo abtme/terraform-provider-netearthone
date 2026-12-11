@@ -1,7 +1,7 @@
 terraform {
   required_providers {
     netearthone = {
-      source  = "awxgit/netearthone"
+      source  = "abtme/netearthone"
       version = "~> 1.0"
     }
   }
